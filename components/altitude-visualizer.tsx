@@ -31,6 +31,32 @@ type ConvectionColumn = {
   opacity: number;
 };
 
+const hashSeed = (...parts: Array<string | number | boolean>) => {
+  let hash = 2166136261;
+
+  for (const part of parts) {
+    const text = String(part);
+
+    for (let index = 0; index < text.length; index++) {
+      hash ^= text.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+  }
+
+  return hash >>> 0;
+};
+
+const createRng = (seed: number) => {
+  let state = seed || 1;
+
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+};
+
 export function AltitudeVisualizer({
   trueAltitudeFt,
   airportElevationFt,
@@ -111,29 +137,27 @@ export function AltitudeVisualizer({
   const molecules = useMemo(() => {
     if (!showMolecules) return [];
 
+    const rng = createRng(hashSeed("molecules", region, temperatureC, pressureHPa, airportElevationFt));
     const mols: { x: number; y: number; size: number; delay: number }[] = [];
     const totalMolecules = 150;
 
     for (let i = 0; i < totalMolecules; i++) {
       // Use exponential distribution - density roughly halves every 18,000 ft
       // This means most molecules should be in the lower portion
-      const rawY = Math.random();
+      const rawY = rng();
       // Stronger exponential bias: cube root pushes more toward bottom (lower altitude = higher y%)
       const biasedY = Math.pow(rawY, 0.35);
       const y = biasedY * 100;
 
-      // Temperature effect: higher temp = more spread out horizontally
-      const tempSpread = 1 + (temperatureC - 15) / 150;
-
       mols.push({
-        x: Math.random() * 100,
+        x: rng() * 100,
         y: Math.min(98, y),
-        size: 0.12 + Math.random() * 0.15,
-        delay: Math.random() * 4,
+        size: 0.12 + rng() * 0.15,
+        delay: rng() * 4,
       });
     }
     return mols;
-  }, [showMolecules, temperatureC]);
+  }, [airportElevationFt, pressureHPa, region, showMolecules, temperatureC]);
 
   const convectionProfile = useMemo(() => {
     const regionEnergy =
@@ -159,11 +183,12 @@ export function AltitudeVisualizer({
   }, [region, temperatureC]);
 
   const convectionColumns = useMemo<ConvectionColumn[]>(() => {
+    const rng = createRng(hashSeed("columns", region, temperatureC, airportElevationFt));
     const columnCount = convectionProfile.plumeCount;
 
     return Array.from({ length: columnCount }, (_, index) => {
       const laneBase = 16 + (index / Math.max(1, columnCount - 1)) * 68;
-      const laneJitter = (index % 2 === 0 ? -1 : 1) * (2 + Math.random() * 3);
+      const laneJitter = (index % 2 === 0 ? -1 : 1) * (2 + rng() * 3);
 
       return {
         x: Math.max(10, Math.min(88, laneBase + laneJitter)),
@@ -174,10 +199,14 @@ export function AltitudeVisualizer({
   }, [convectionProfile]);
 
   const convectionParticles = useMemo(() => {
+    const updraftRng = createRng(hashSeed("updrafts", region, temperatureC, airportElevationFt));
+    const downdraftRng = createRng(hashSeed("downdrafts", region, temperatureC, airportElevationFt));
+
     const makeParticle = (direction: "up" | "down", index: number) => {
       const laneCount = Math.max(2, convectionProfile.plumeCount);
       const lane = 16 + (index % laneCount) * (68 / Math.max(1, laneCount - 1));
-      const laneOffset = (Math.random() - 0.5) * (direction === "up" ? 5 : 7);
+      const rng = direction === "up" ? updraftRng : downdraftRng;
+      const laneOffset = (rng() - 0.5) * (direction === "up" ? 5 : 7);
       const sizeBase = direction === "up" ? 0.16 : 0.14;
       const riseBase = direction === "up" ? convectionProfile.updraftRise : convectionProfile.downdraftSink;
 
@@ -185,12 +214,12 @@ export function AltitudeVisualizer({
         x: Math.max(8, Math.min(90, lane + laneOffset)),
         bottom:
           direction === "up"
-            ? 4 + Math.random() * 18
-            : 42 + Math.random() * 36,
-        size: sizeBase + Math.random() * 0.14 + convectionProfile.energy * 0.06,
-        delay: Math.random() * 3.5,
-        duration: convectionProfile.cycleSeconds - Math.random() * 0.9 + (direction === "down" ? 0.8 : 0),
-        rise: riseBase * (0.72 + Math.random() * 0.4),
+            ? 4 + rng() * 18
+            : 42 + rng() * 36,
+        size: sizeBase + rng() * 0.14 + convectionProfile.energy * 0.06,
+        delay: rng() * 3.5,
+        duration: convectionProfile.cycleSeconds - rng() * 0.9 + (direction === "down" ? 0.8 : 0),
+        rise: riseBase * (0.72 + rng() * 0.4),
         opacity:
           direction === "up"
             ? 0.5 + convectionProfile.energy * 0.3

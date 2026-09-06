@@ -64,80 +64,72 @@ export default function AltimetrySimulation() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b border-border bg-card sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-                <PlaneIcon className="w-5 h-5 text-white" />
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/85">
+        <div className="mx-auto max-w-7xl px-3 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
+                <PlaneIcon className="h-4.5 w-4.5 text-white" />
               </div>
-              <div>
-                <h1 className="text-lg font-bold text-foreground">Altimetry & Atmosphere</h1>
-                <p className="text-xs text-muted-foreground">Simulation to consolidate learnings on Altimetry and Atmosphere</p>
+              <div className="min-w-0">
+                <h1 className="text-base font-bold leading-tight text-foreground">Altimetry & Atmosphere</h1>
+                <p className="hidden text-[11px] leading-tight text-muted-foreground xl:block">
+                  Simulation to consolidate learnings on Altimetry and Atmosphere
+                </p>
               </div>
             </div>
 
             {/* Unit Selector */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground mr-1">Units:</span>
-              <div className="flex bg-muted rounded-lg p-0.5">
+              <span className="text-[11px] text-muted-foreground">Units</span>
+              <div className="flex rounded-lg bg-muted p-0.5">
                 <button
                   onClick={() => setUseMetric(false)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${!useMetric
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${!useMetric
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
                   inHg
                 </button>
                 <button
                   onClick={() => setUseMetric(true)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${useMetric
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${useMetric
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                  hPa/mb
+                  hPa
                 </button>
               </div>
             </div>
           </div>
 
           {/* Quick stats row */}
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-            <div className="flex items-center gap-6">
-              <div className="text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Pressure</p>
-                <p className="text-sm font-mono font-bold text-foreground">
-                  {useMetric ? `${pressure.toFixed(0)} hPa` : `${pressureInHg.toFixed(2)}"`}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">OAT</p>
-                <p className="text-sm font-mono font-bold text-foreground">
-                  {temperature}°C
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Elevation</p>
-                <p className="text-sm font-mono font-bold text-foreground">
-                  {elevation.toLocaleString()} ft
-                </p>
-              </div>
+          <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border/70 pt-2 sm:grid-cols-4 lg:grid-cols-4">
+            <div className="rounded-md bg-muted/40 px-2 py-1.5 text-center">
+              <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Pressure</p>
+              <p className="font-mono text-xs font-bold leading-tight text-foreground">
+                {useMetric ? `${pressure.toFixed(0)} hPa` : `${pressureInHg.toFixed(2)}"`}
+              </p>
             </div>
-            <div className="flex items-center gap-6">
-              <div className="text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Pressure Alt</p>
-                <p className="text-lg font-mono font-bold text-foreground">
-                  {Math.round(pressureAltitude).toLocaleString()} ft
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Density Alt</p>
-                <p className="text-lg font-mono font-bold text-foreground">
-                  {Math.round(densityAltitude).toLocaleString()} ft
-                </p>
-              </div>
+            <div className="rounded-md bg-muted/40 px-2 py-1.5 text-center">
+              <p className="text-[9px] uppercase tracking-wide text-muted-foreground">OAT</p>
+              <p className="font-mono text-xs font-bold leading-tight text-foreground">
+                {temperature}°C
+              </p>
+            </div>
+            <div className="rounded-md bg-muted/40 px-2 py-1.5 text-center">
+              <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Pressure Alt</p>
+              <p className="font-mono text-xs font-bold leading-tight text-foreground">
+                {Math.round(pressureAltitude).toLocaleString()} ft
+              </p>
+            </div>
+            <div className="rounded-md bg-muted/40 px-2 py-1.5 text-center">
+              <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Density Alt</p>
+              <p className="font-mono text-xs font-bold leading-tight text-foreground">
+                {Math.round(densityAltitude).toLocaleString()} ft
+              </p>
             </div>
           </div>
         </div>

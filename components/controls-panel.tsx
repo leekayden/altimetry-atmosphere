@@ -254,7 +254,7 @@ export function ControlsPanel({
       </div>
 
       {/* Quick presets */}
-      <div className="mt-4 pt-4 border-t border-border">
+      {/* <div className="mt-4 pt-4 border-t border-border">
         <h4 className="text-xs font-semibold text-foreground mb-2">Quick Presets</h4>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -302,7 +302,7 @@ export function ControlsPanel({
             Mountain Airport
           </button>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }
